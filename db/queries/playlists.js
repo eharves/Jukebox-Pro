@@ -1,36 +1,27 @@
 import db from "#db/client";
 
-export async function createPlaylist(name, description) {
-  const sql = `
-  INSERT INTO playlists
-    (name, description)
-  VALUES
-    ($1, $2)
-  RETURNING *
-  `;
-  const {
-    rows: [playlist],
-  } = await db.query(sql, [name, description]);
-  return playlist;
+export async function createPlaylist(name, description, userId) {
+  const result = await db.query(
+    `INSERT INTO playlists (name, description, user_id)
+     VALUES ($1, $2, $3)
+     RETURNING *`,
+    [name, description, userId]
+  );
+  return result.rows[0];
 }
 
-export async function getPlaylists() {
-  const sql = `
-  SELECT *
-  FROM playlists
-  `;
-  const { rows: playlists } = await db.query(sql);
-  return playlists;
+export async function getPlaylistsByUser(userId) {
+  const result = await db.query(
+    `SELECT * FROM playlists WHERE user_id = $1`,
+    [userId]
+  );
+  return result.rows;
 }
 
 export async function getPlaylistById(id) {
-  const sql = `
-  SELECT *
-  FROM playlists
-  WHERE id = $1
-  `;
-  const {
-    rows: [playlist],
-  } = await db.query(sql, [id]);
-  return playlist;
+  const result = await db.query(
+    `SELECT * FROM playlists WHERE id = $1`,
+    [id]
+  );
+  return result.rows[0];
 }
